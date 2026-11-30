@@ -6,7 +6,7 @@ from importlib import import_module, reload
 from bs4 import BeautifulSoup
 import requests
 
-from reused.setup.setup import setup, get_test_answer, make_readme
+from reused.setup.setup import setup, get_test_answer, make_readme, aoc_headers
 
 year = 0
 day = 0
@@ -29,11 +29,10 @@ def _run_go(year, day, part, path):
 
 def submit(part, answer):
     print(f"Submiting {answer} to part {part}")
-    session = os.environ["session"]
     response = requests.post(
         f'https://adventofcode.com/{year}/day/{int(day)}/answer',
         data={'level': part, 'answer': answer},
-        headers={"cookie": f"session={session};"},
+        headers=aoc_headers(),
     )
 
     soup_aisle = BeautifulSoup(response.text, features="lxml")

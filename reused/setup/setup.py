@@ -7,22 +7,28 @@ from bs4 import BeautifulSoup
 
 YEAR = 0
 DAY = 0
+USER_AGENT = "github.com/Ian-Cross/Advent-of-Code by iancross216@gmail.com"
+
+
+def aoc_headers():
+    return {
+        "cookie": f"session={os.environ['session']};",
+        "User-Agent": USER_AGENT,
+    }
 
 
 def fetch_input(year, day):
-    session = os.environ['session']
     response = requests.get(
         f'https://adventofcode.com/{year}/day/{int(day)}/input',
-        headers={"cookie": f"session={session};"}
+        headers=aoc_headers()
     )
     return(response.text)
 
 
 def fetch_story(year, day):
-    session = os.environ['session']
     response = requests.get(
         f"https://adventofcode.com/{year}/day/{int(day)}",
-        headers={"cookie": f"session={session};"}
+        headers=aoc_headers()
     )
     return(response.text)
 
@@ -148,7 +154,7 @@ def load_env(path):
     with open(path, "r") as env_file:
         data = env_file.readlines()
         for line in data:
-            envs = line.split("=")
+            envs = line.split("=", 1)
             os.environ[envs[0]] = envs[1].strip()
 
 
@@ -163,4 +169,4 @@ def setup(year, day):
 if __name__ == "__main__":
     YEAR = sys.argv[1]
     DAY = sys.argv[2]
-    setup()
+    setup(YEAR, DAY)
