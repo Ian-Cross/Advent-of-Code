@@ -53,16 +53,19 @@ def extract_story(content):
     return markdownify(opened_soup)
 
 
-def extract_test_case(content):
+def extract_test_cases(content):
+    """Every <pre> example on the page, in page order."""
     soup_aisle = BeautifulSoup(content, features="lxml")
-    pre = soup_aisle.find_all("pre")
-    if (len(pre) == 0):
-        return "n/a"
-    soup_cans = pre[0]("code")
-    opened_soup = ""
-    for can in soup_cans:
-        opened_soup = can.text
-    return opened_soup
+    test_cases = []
+    for pre in soup_aisle.find_all("pre"):
+        codes = pre("code")
+        test_cases.append(codes[-1].text if codes else pre.text)
+    return test_cases
+
+
+def test_file_name(index):
+    """0 -> test.txt, 1 -> test2.txt, ..."""
+    return "test.txt" if index == 0 else f"test{index + 1}.txt"
 
 
 def extract_test_answer(content, part):
@@ -74,10 +77,14 @@ def extract_test_answer(content, part):
     if (len(code_blocks) == 0):
         raise Exception("No code blocks found in article")
 
-    for code_idx in range(len(code_blocks)-1, -1, -1):
-        pre_blocks = code_blocks[code_idx].find_all('em')
-        if (len(pre_blocks) > 0):
-            return pre_blocks[0].text
+    # Answers are <code><em>x</em></code> or <em><code>x</code></em>; take the last.
+    answer = None
+    for tag in articles[int(part)-1].find_all(["code", "em"]):
+        if tag.name == "code" and tag.em:
+            answer = tag.em.text
+        elif tag.name == "em" and tag.code and tag.text.strip() == tag.code.text.strip():
+            answer = tag.code.text
+    return answer
 
 
 def make_startup_file(path):
@@ -130,14 +137,17 @@ def make_input(year, day):
 
 
 def make_test(year, day):
+    # Re-running after part 1 picks up part 2's examples; existing files are kept.
     file_path = f'{os.getcwd()}/{year}/day{day}'
-    if "test.txt" not in os.listdir(file_path):
-        content = fetch_story(year, day)
-        test_case = extract_test_case(content)
-        with open(f"{year}/day{day}/test.txt", "w") as output:
+    test_cases = extract_test_cases(fetch_story(year, day)) or ["n/a"]
+    existing = os.listdir(file_path)
+    for index, test_case in enumerate(test_cases):
+        name = test_file_name(index)
+        if name in existing:
+            continue
+        with open(f"{file_path}/{name}", "w") as output:
             output.write(test_case)
-    else:
-        print("Already have testing file")
+        print(f"Wrote {name}")
 
 
 def get_test_answer(year, day, part):
