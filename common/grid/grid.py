@@ -17,14 +17,39 @@ class Grid:
     with open(path) as file:
       return cls([line.strip() for line in file if line.strip()], callback=callback)
 
+  def __str__(self):
+    """Rows of cell values: print(grid)."""
+    return "\n".join("".join(str(square.data) for square in row) for row in self.matrix)
+
+  def __getitem__(self, pos: tuple[int,int]):
+    """grid[(row, col)] -> value."""
+    return self.get(pos)
+
+  def __setitem__(self, pos: tuple[int,int], value) -> None:
+    """grid[(row, col)] = value."""
+    self.set(pos, value)
+
+  def __contains__(self, pos: tuple[int,int]) -> bool:
+    """(row, col) in grid -> in bounds."""
+    return self.in_bounds(pos)
+
+  def __iter__(self):
+    """for pos, value in grid: row by row."""
+    for y, row in enumerate(self.matrix):
+      for x, square in enumerate(row):
+        yield (y, x), square.data
+
   def display(self,delim='', line_break = True) -> None:
+    if delim == '' and line_break:
+      print(self)
+      return
     for y, row in enumerate(self.matrix):
       for x, col in enumerate(row):
         col.display(delim)
       if (line_break): 
         print()
 
-  def fill(self, grid, height = None, width = None, callback = None) -> None:
+  def fill(self, grid, callback = None) -> None:
     matrix = []
     max_width = 0
     for y,line in enumerate(grid):
@@ -65,9 +90,7 @@ class Grid:
       row.insert(idx,col[row_num])
 
   def in_bounds(self,pos: tuple[int,int],n: tuple[int,int] = None) -> bool:
-    new_pos = pos
-    if n is not None:
-      new_pos = tuple(map(lambda i,j: i+j,pos,n))
+    new_pos = pos if n is None else add_tup(pos, n)
 
     if new_pos[1] >= self.width or new_pos[1] < 0:
       return False
@@ -112,3 +135,13 @@ class Grid:
   
   def row(self,idx: int) -> list[Square]:
     return self.matrix[idx]
+
+  def column(self,idx: int) -> list[Square]:
+    return [row[idx] for row in self.matrix]
+
+  def copy(self) -> "Grid":
+    """Independent copy; cell values are shared, so copy mutable values yourself."""
+    new = type(self)()
+    new.matrix = [[Square(square.data) for square in row] for row in self.matrix]
+    new.height, new.width = self.height, self.width
+    return new
