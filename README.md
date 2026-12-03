@@ -6,6 +6,7 @@ Follow along and play for yourself at [Advent of Code](https://adventofcode.com/
 
 ## History
 
+- [2026](https://github.com/Ian-Cross/Advent-of-Code/blob/master/2026/README.md)
 - [2025](https://github.com/Ian-Cross/Advent-of-Code/blob/master/2025/README.md)
 - [2024](https://github.com/Ian-Cross/Advent-of-Code/blob/master/2024/README.md)
 - [2023](https://github.com/Ian-Cross/Advent-of-Code/blob/master/2023/README.md)
