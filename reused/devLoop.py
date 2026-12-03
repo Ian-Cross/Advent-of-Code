@@ -1,12 +1,13 @@
 import sys
 import os
+import re
 import subprocess
 from importlib import import_module, reload
 
 from bs4 import BeautifulSoup
 import requests
 
-from reused.setup.setup import setup, get_test_answer, make_readme
+from reused.setup.setup import setup, get_test_answer, make_readme, aoc_headers
 
 year = 0
 day = 0
@@ -29,11 +30,10 @@ def _run_go(year, day, part, path):
 
 def submit(part, answer):
     print(f"Submiting {answer} to part {part}")
-    session = os.environ["session"]
     response = requests.post(
         f'https://adventofcode.com/{year}/day/{int(day)}/answer',
         data={'level': part, 'answer': answer},
-        headers={"cookie": f"session={session};"},
+        headers=aoc_headers(),
     )
 
     soup_aisle = BeautifulSoup(response.text, features="lxml")
@@ -45,18 +45,32 @@ def submit(part, answer):
     return False
 
 
-def testSolution(part, year, day, test_answer=None):
+def parse_test_args(args):
+    """`t [answer] [testN]` in either order: ['18', 'test2'] -> ('18', 'test2')."""
+    test_answer, test_file = None, "test"
+    for arg in args:
+        if not arg:
+            continue
+        if re.fullmatch(r"test\d*", arg):
+            test_file = arg
+        else:
+            test_answer = arg
+    return test_answer, test_file
+
+
+def testSolution(part, year, day, test_answer=None, test_file="test"):
     if test_answer == None:
         test_answer = get_test_answer(year, day, part)
 
     go = _is_go_day(year, day)
+    test_path = f"{year}/day{day}/{test_file}.txt"
 
     if go:
-        calculated_answer = _run_go(year, day, part, f"{year}/day{day}/test.txt")
+        calculated_answer = _run_go(year, day, part, test_path)
     else:
         pyday = import_module(f"{year}.day{day}.main")
         pyday = reload(pyday)
-        calculated_answer = getattr(pyday, f"part{part}")(f"{year}/day{day}/test.txt")
+        calculated_answer = getattr(pyday, f"part{part}")(test_path)
 
     if (str(calculated_answer) == str(test_answer)):
         print("Test passed")
@@ -107,7 +121,7 @@ def develop(part):
             if keys[0] == "s":
                 setup(year, day)
             elif keys[0] == "t":
-                if testSolution(part, year, day, keys[1]):
+                if testSolution(part, year, day, *parse_test_args(keys[1:])):
                     break
             elif keys[0] == 'i':
                 if execute(part, year, day, keys[1]):

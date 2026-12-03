@@ -12,3 +12,7 @@ class Square:
       return NotImplemented
     
     return self.data == other.data
+
+  # Hashes by data: don't change data while the Square is in a set or dict key.
+  def __hash__(self):
+    return hash(self.data)
