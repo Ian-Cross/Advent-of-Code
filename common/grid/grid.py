@@ -1,12 +1,23 @@
 from .square import Square
+from common.constants import CARDINAL_NEIGHBOURS, NEIGHBOURS
+from common.tuples import add_tup
 
 class Grid:
-  def __init__(self):
+  def __init__(self, data = None, callback = None):
+    """Grid() for an empty grid, Grid(lines) to fill it straight away."""
     self.matrix = None
     self.height = None
     self.width = None
+    if data is not None:
+      self.fill(data, callback=callback)
 
-  def display(self,delim='\n', line_break = None) -> None:
+  @classmethod
+  def from_path(cls, path, callback = None) -> "Grid":
+    """Grid from a file, one row per line: Grid.from_path(path or PATH)."""
+    with open(path) as file:
+      return cls([line.strip() for line in file if line.strip()], callback=callback)
+
+  def display(self,delim='', line_break = True) -> None:
     for y, row in enumerate(self.matrix):
       for x, col in enumerate(row):
         col.display(delim)
@@ -74,7 +85,24 @@ class Grid:
     self.matrix[pos[0]][pos[1]].data = value
 
   def rotate_90(self,clockwise = True):
-    self.matrix = list(zip(*self.matrix[::-1]))
+    if clockwise:
+      self.matrix = [list(row) for row in zip(*self.matrix[::-1])]
+    else:
+      self.matrix = [list(row) for row in zip(*self.matrix)][::-1]
+    self.height, self.width = self.width, self.height
+
+  def neighbours(self, pos: tuple[int,int], diagonal = False) -> list[tuple[int,int]]:
+    """In-bounds positions around pos; diagonal=True includes corners."""
+    offsets = NEIGHBOURS if diagonal else CARDINAL_NEIGHBOURS
+    return [n for n in (add_tup(pos, o) for o in offsets) if self.in_bounds(n)]
+
+  def find_all(self, value) -> list[tuple[int,int]]:
+    """Positions whose data == value, row by row."""
+    return [(y, x) for y, row in enumerate(self.matrix) for x, square in enumerate(row) if square.data == value]
+
+  def find(self, value) -> tuple[int,int] | None:
+    """First position whose data == value, or None."""
+    return next(iter(self.find_all(value)), None)
 
   def size(self):
     return (self.height,self.width)

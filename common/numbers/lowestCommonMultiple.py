@@ -1,7 +1,4 @@
-from math import gcd
+from math import lcm as _lcm
 
 def lcm (arr):
-  x = 1
-  for i in arr:
-      x = x*i//gcd(x, i)
-  return x
+  return _lcm(*arr)

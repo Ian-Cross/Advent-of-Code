@@ -5,7 +5,7 @@ def usage():
   Desc: Close the program and inform the user how to properly invoke the programs
   """
   print("To run a specific day and part execute the program as:")
-  print("python3 -m 1stDay.adventOfCode part1 datafile[optional]")
+  print("python3 -m <year>.day<dd>.main part1|part2 [datafile]")
   exit(1)
 
 
